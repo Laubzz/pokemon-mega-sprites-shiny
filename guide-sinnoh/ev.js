@@ -37,7 +37,7 @@ const lireE=o=>o&&Array.isArray(o.l)&&o.l.every(f=>NUM[f.k]&&f.e?.length==6&&f.c
 try{const x=JSON.parse(localStorage[KEY+'-ev']||'null');if(lireE(x))E=x}catch{}
 const pousser=()=>{if(!doc)return;clearTimeout(minut);minut=setTimeout(()=>doc.set({s:JSON.stringify(E)}).catch(()=>{}),900)};
 const sauver=()=>{E.t=Date.now();try{localStorage[KEY+'-ev']=JSON.stringify(E)}catch{}pousser()};
-const F=()=>E.l[E.a];
+const F=()=>E.l[E.a],pas=()=>E.pas==10?10:1;
 const brut=(f,k)=>{const b=base(k);if(f.o>=0&&f.o<6)b[f.o]+=8;return b.map(v=>v*(f.o==6?2:1)*(f.v?2:1))};
 const ajoute=(f,g)=>{let r=510-somme(f.e);g.forEach((v,s)=>{const n=Math.max(0,Math.min(v,252-f.e[s],r));f.e[s]+=n;r-=n})};
 const ko=(f,k,s)=>{const g=brut(f,k)[s],r=f.c[s]-f.e[s];return r>0&&g?Math.ceil(r/g):0};
@@ -54,8 +54,9 @@ const compteur=()=>{const f=F(),t=f&&somme(f.e),tc=f&&somme(f.c);
  <div class="evr"><label for="evq">${f?'Suivre un autre Pokémon':'Quel Pokémon entraînez-vous ?'}</label><input id="evq" type="search" autocomplete="off" placeholder="Nom du Pokémon"><div class="evks" id="evqr"></div>${eq.length?`<div class="tools">${eq.map(k=>`<button class="chip" data-ev="plus" data-n="${esc(k)}">${m_(NUM[k].i)}${esc(k)}</button>`).join('')}<span class="meta" style="align-self:center">dans votre équipe</span></div>`:''}</div>
  ${f?`<div class="evf"><div class="evo"><label>Objet tenu<select data-evc="o"><option value="-1">Aucun</option>${POUV.map((n,i)=>`<option value="${i}" ${f.o==i?'selected':''}>${n} (+8 ${AB[i]})</option>`).join('')}<option value="6" ${f.o==6?'selected':''}>Bracelet Macho (×2)</option></select></label><label>Répartition visée<select data-evc="p"><option value="">Choisir un modèle</option>${PROFILS.map(([n],i)=>`<option value="${i}">${n}</option>`).join('')}</select></label><label class="evv"><input type="checkbox" data-evc="v" ${f.v?'checked':''}> Pokérus (×2)</label></div>
  <p class="meta">Total : <b>${t} sur 510</b>${t>=510?', maximum atteint':''}.${tc>510?` Vos objectifs font ${tc}, soit ${tc-510} de trop.`:''}</p>
- ${ST.map((n,s)=>{const r=f.c[s]-f.e[s];return`<div class="evs"><b>${n}</b><div class="bar bd"><i style="width:${f.e[s]/2.52}%"></i>${f.c[s]?`<u style="left:${f.c[s]/2.52}%"></u>`:''}</div><div class="evn"><button class="chip" data-ev="baie" data-i="${s}" aria-label="${BAIE[s]}, moins 10" title="${BAIE[s]}">−10</button><input type="number" min="0" max="252" inputmode="numeric" data-evc="e" data-i="${s}" value="${f.e[s]}" aria-label="${n}, EV actuels"><button class="chip" data-ev="vit" data-i="${s}" aria-label="${VIT[s]}, plus 10" title="${VIT[s]}">+10</button><label>Objectif <input type="number" min="0" max="252" inputmode="numeric" data-evc="c" data-i="${s}" value="${f.c[s]}" aria-label="${n}, objectif"></label></div><small>${f.c[s]?r>0?`Il manque ${r} EV.`:r<0?`${-r} EV de trop.`:'Objectif atteint.':'&nbsp;'}</small></div>`}).join('')}
- <p class="meta">+10 correspond à un accélérateur, −10 à une baie. Vous pouvez aussi écrire le nombre directement.</p>
+ <div class="tools" role="group" aria-label="Pas des boutons plus et moins">${[1,10].map(x=>`<button class="chip" data-ev="pas" data-i="${x}" aria-pressed="${x==pas()}">Par ${x}</button>`).join('')}</div>
+ ${ST.map((n,s)=>{const r=f.c[s]-f.e[s];return`<div class="evs"><b>${n}</b><div class="bar bd"><i style="width:${f.e[s]/2.52}%"></i>${f.c[s]?`<u style="left:${f.c[s]/2.52}%"></u>`:''}</div><div class="evn"><button class="chip" data-ev="baie" data-i="${s}" aria-label="${n}, moins ${pas()}">−${pas()}</button><input type="number" min="0" max="252" inputmode="numeric" data-evc="e" data-i="${s}" value="${f.e[s]}" aria-label="${n}, EV actuels"><button class="chip" data-ev="vit" data-i="${s}" aria-label="${n}, plus ${pas()}">+${pas()}</button><label>Objectif <input type="number" min="0" max="252" inputmode="numeric" data-evc="c" data-i="${s}" value="${f.c[s]}" aria-label="${n}, objectif"></label></div><small>${f.c[s]?r>0?`Il manque ${r} EV.`:r<0?`${-r} EV de trop.`:'Objectif atteint.':'&nbsp;'}</small></div>`}).join('')}
+ <p class="meta">Vous pouvez aussi écrire le nombre directement. Par 10, un appui correspond à un accélérateur ou à une baie.</p>
  <div class="evr"><label for="evb">Un autre Pokémon battu ou capturé</label><input id="evb" type="search" autocomplete="off" placeholder="Nom du Pokémon"><div class="evks" id="evbr"></div></div>
  <div class="tools"><button class="chip" data-ev="zero">Remettre ses EV à zéro</button><button class="chip" data-ev="moins">Ne plus suivre ${esc(f.k)}</button></div></div>`:'<p>Choisissez un Pokémon : le compteur garde ses EV, et chaque adversaire des lieux ci-dessous devient un bouton à toucher après le K.O.</p>'}`};
 const suivi=()=>{const f=F();return f?`${m_(NUM[f.k].i)}<span><b>${esc(f.k)}</b><small role="status">${msg||`${ST[E.s]} ${f.e[E.s]}${f.c[E.s]?` sur ${f.c[E.s]}`:''}, total ${somme(f.e)} sur 510`}</small></span>${avant?'<button class="chip" data-ev="annuler">Annuler</button>':''}`:''};
@@ -83,6 +84,7 @@ document.addEventListener('change',e=>{const c=e.target.dataset?.evc,f=F();if(!c
  if(appui){sauver();addEventListener('pointerup',()=>setTimeout(dessiner),{once:true})}else apres()});
 let appui=0;addEventListener('pointerdown',()=>appui=1,true);['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>appui=0,true));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const a=b.dataset.ev,i=+b.dataset.i,n=b.dataset.n,f=F();
+ if(a=='pas')E.pas=i;
  if(a=='stat'){E.s=i;msg=''}
  if(a=='fiche'){E.a=i;avant=null;msg=''}
  if(a=='plus'){E.l.push({k:n,e:[0,0,0,0,0,0],c:[0,0,0,0,0,0],o:-1,v:0});E.a=E.l.length-1;avant=null;msg=''}
@@ -91,8 +93,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!
  const p=f&&[...f.e];
  if(a=='zero'){memo();f.e=[0,0,0,0,0,0];msg='EV remis à zéro.'}
  if(a=='ko'){memo();ajoute(f,brut(f,n))}
- if(a=='vit'){memo();ajoute(f,f.e.map((_,s)=>s==i?10:0))}
- if(a=='baie'){memo();f.e[i]=Math.max(0,f.e[i]-10)}
+ if(a=='vit'){memo();ajoute(f,f.e.map((_,s)=>s==i?pas():0))}
+ if(a=='baie'){memo();f.e[i]=Math.max(0,f.e[i]-pas())}
  if(['ko','vit','baie'].includes(a)){const d=f.e.map((v,s)=>v-p[s]),x=d.map((v,s)=>v?`${v>0?'+':'−'}${Math.abs(v)} ${AB[s]} (${f.e[s]})`:'').filter(Boolean).join(', ');msg=(x||'Rien à gagner, maximum atteint')+`. Total ${somme(f.e)} sur 510`}
  const y=b.getBoundingClientRect().top;const cl=b.closest('#evz')&&a=='ko';apres();if(cl){const nb=$(`#evz [data-n="${CSS.escape(n)}"]`);if(nb)scrollBy(0,nb.getBoundingClientRect().top-y)}});
 const parZone={};LIEUX.forEach((l,s)=>l.forEach(x=>x[0].forEach(z=>(parZone[zoneT(z).id]??=[]).push([s,x[1],x[2],x[4]]))));Object.entries(DRES).forEach(([s,d])=>(parZone[zoneT(d[0]).id]??=[]).push([+s,d[1],[d[3]],'Dresseur']));
