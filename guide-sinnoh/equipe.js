@@ -80,5 +80,6 @@ return{
  page:()=>'<div class="w"><h1 style="margin-top:28px">Mon équipe</h1><p>Composez votre équipe de six. Les attaques sont proposées pour élargir la couverture, et vous pouvez les changer.</p><div id="eq"><p>Chargement des attaques…</p></div></div>',
  monter:()=>charger().then(dessiner).catch(()=>{const r=$('#eq');if(r)r.innerHTML='<p>Les attaques n’ont pas pu se charger. Rechargez la page.</p>'}),
  bouton:m=>`<button class="chip" data-eq="rejoindre" data-pk="${m.n}|">Ajouter à mon équipe</button>`,
+ membres:()=>[...new Set(E.p.filter(Boolean).map(x=>Object.values(NUM).find(m=>m.n==x.k.split('|')[0])?.k))].filter(Boolean),
  synchro:d=>{d.onSnapshot(s=>{let o=null;if(s.exists)try{o=JSON.parse(s.data().s)}catch{}recevoir(o);if(!doc&&!s.metadata?.fromCache){doc=d;if(E.t>(o?.t||0))pousser()}})}
 }};
