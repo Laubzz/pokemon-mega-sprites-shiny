@@ -78,7 +78,10 @@ const chercher=(v,act)=>{const q=plat(v.trim());return q.length<2?'':Object.valu
 document.addEventListener('input',e=>{if(e.target.id=='evq')$('#evqr').innerHTML=chercher(e.target.value,'plus');if(e.target.id=='evb')$('#evbr').innerHTML=chercher(e.target.value,'ko')});
 document.addEventListener('change',e=>{const c=e.target.dataset?.evc,f=F();if(!c||!f)return;const v=+e.target.value||0,s=+e.target.dataset.i;memo();msg='';
  if(c=='o')f.o=+e.target.value;if(c=='v')f.v=+e.target.checked;if(c=='p'&&e.target.value)f.c=[...PROFILS[v][1]];
- if(c=='c')f.c[s]=Math.max(0,Math.min(252,Math.round(v)));if(c=='e')f.e[s]=Math.max(0,Math.min(252,Math.round(v),510-somme(f.e)+f.e[s]));apres()});
+ if(c=='c')f.c[s]=Math.max(0,Math.min(252,Math.round(v)));if(c=='e')f.e[s]=Math.max(0,Math.min(252,Math.round(v),510-somme(f.e)+f.e[s]));
+ // un clic en cours sur un bouton serait perdu si on redessinait tout de suite
+ if(appui){sauver();addEventListener('pointerup',()=>setTimeout(dessiner),{once:true})}else apres()});
+let appui=0;addEventListener('pointerdown',()=>appui=1,true);['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>appui=0,true));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const a=b.dataset.ev,i=+b.dataset.i,n=b.dataset.n,f=F();
  if(a=='stat'){E.s=i;msg=''}
  if(a=='fiche'){E.a=i;avant=null;msg=''}
@@ -93,7 +96,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!
  if(['ko','vit','baie'].includes(a)){const d=f.e.map((v,s)=>v-p[s]),x=d.map((v,s)=>v?`${v>0?'+':'−'}${Math.abs(v)} ${AB[s]} (${f.e[s]})`:'').filter(Boolean).join(', ');msg=(x||'Rien à gagner, maximum atteint')+`. Total ${somme(f.e)} sur 510`}
  const y=b.getBoundingClientRect().top;const cl=b.closest('#evz')&&a=='ko';apres();if(cl){const nb=$(`#evz [data-n="${CSS.escape(n)}"]`);if(nb)scrollBy(0,nb.getBoundingClientRect().top-y)}});
 const parZone={};LIEUX.forEach((l,s)=>l.forEach(x=>x[0].forEach(z=>(parZone[zoneT(z).id]??=[]).push([s,x[1],x[2],x[4]]))));Object.entries(DRES).forEach(([s,d])=>(parZone[zoneT(d[0]).id]??=[]).push([+s,d[1],[d[3]],'Dresseur']));
+const trouver=k=>E.l.find(f=>f.k==k),creer=k=>{let f=trouver(k);if(!f)E.l.push(f={k,e:[0,0,0,0,0,0],c:[0,0,0,0,0,0],o:-1,v:0});return f};
 return{page,monter:dessiner,
+ lire:k=>trouver(k)?.e||[0,0,0,0,0,0],
+ poser:(k,s,v)=>{const f=creer(k);f.e[s]=Math.max(0,Math.min(252,Math.round(v),510-somme(f.e)+f.e[s]));avant=null;msg='';sauver()},
+ suivre:k=>{E.a=E.l.indexOf(creer(k));avant=null;msg='';sauver()},
  don:m=>`Donne ${fmt(base(m.k))} en EV`,
  zone:z=>{const l=parZone[z.id];return l?`<ul class="evt">${l.map(([s,o,p,t])=>`<li><b>${ST[s]}</b> : ${p.join(', ')}. ${o}${t=='Dresseur'?'':`, ${t} des rencontres`}.</li>`).join('')}</ul><p><a href="#ev">Ouvrir le guide des EV</a></p>`:''},
- synchro:d=>{d.onSnapshot(s=>{let o=null;if(s.exists)try{o=JSON.parse(s.data().s)}catch{}if(lireE(o)&&o.t>(E.t||0)){E=o;avant=null;msg='';try{localStorage[KEY+'-ev']=JSON.stringify(E)}catch{}dessiner()}if(!doc&&!s.metadata?.fromCache){doc=d;if(E.t>(o?.t||0))pousser()}})}}};
+ synchro:d=>{d.onSnapshot(s=>{let o=null;if(s.exists)try{o=JSON.parse(s.data().s)}catch{}if(lireE(o)&&o.t>(E.t||0)){E=o;avant=null;msg='';try{localStorage[KEY+'-ev']=JSON.stringify(E)}catch{}dessiner();EQ.rafraichir()}if(!doc&&!s.metadata?.fromCache){doc=d;if(E.t>(o?.t||0))pousser()}})}}};

@@ -6,6 +6,20 @@ try{const x=JSON.parse(localStorage[KEY+'-eq']||'null');if(x?.p?.length==6)E=x}c
 const charger=()=>pret??=fetch('equipe.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;d.pk.forEach(p=>PK[p[0]+'|'+p[2]]=p);Z.forEach(z=>z.it.forEach(i=>{if(i.a&&/^CT/.test(i.n))CT[i.n.slice(2)]??=z}))}).catch(e=>{pret=null;throw e});
 const sauver=()=>{E.t=Date.now();try{localStorage[KEY+'-eq']=JSON.stringify(E)}catch{}pousser()};
 const pousser=()=>{if(!doc)return;clearTimeout(minut);minut=setTimeout(()=>doc.set({s:JSON.stringify(E)}).catch(()=>{}),900)};
+// natures : [nom, statistique montée, statistique baissée], dans l'ordre PV, Att., Déf., Att. Spé., Déf. Spé., Vit.
+const STAT=['PV','Attaque','Défense','Attaque Spéciale','Défense Spéciale','Vitesse'],AB=['PV','Att.','Déf.','Att. Spé.','Déf. Spé.','Vit.'];
+const NAT=[['Solo',1,2],['Rigide',1,3],['Mauvais',1,4],['Brave',1,5],['Assuré',2,1],['Malin',2,3],['Lâche',2,4],['Relax',2,5],['Modeste',3,1],['Doux',3,2],['Foufou',3,4],['Discret',3,5],['Calme',4,1],['Gentil',4,2],['Prudent',4,3],['Malpoli',4,5],['Timide',5,1],['Pressé',5,2],['Jovial',5,3],['Naïf',5,4],['Hardi'],['Docile'],['Pudique'],['Bizarre'],['Sérieux']];
+let EV=null;
+const nat=e=>NAT.find(n=>n[0]==e.nat)||[],niv=e=>e.n||50;
+const stat=(p,e,s)=>{const b=p[7][s],ev=EV.lire(p[1])[s],L=niv(e),v=Math.floor((2*b+31+(ev>>2))*L/100);if(!s)return b==1?1:v+L+10;const[,u,d]=nat(e);return Math.floor((v+5)*(s==u?110:s==d?90:100)/100)};
+const effet=(e,s)=>{const[,u,d]=nat(e);return s==u?'<span class="nu">+10 %</span>':s==d?'<span class="nd">−10 %</span>':''};
+const optN=e=>`<option value="">Choisir la nature</option>${[1,2,3,4,5].map(u=>`<optgroup label="Monte : ${STAT[u]}">${NAT.filter(n=>n[1]==u).map(n=>`<option ${n[0]==e.nat?'selected':''} value="${n[0]}">${n[0]} (+${AB[u]} −${AB[n[2]]})</option>`).join('')}</optgroup>`).join('')}<optgroup label="Sans effet">${NAT.filter(n=>!n[1]).map(n=>`<option ${n[0]==e.nat?'selected':''}>${n[0]}</option>`).join('')}</optgroup>`;
+const tot=p=>EV.lire(p[1]).reduce((a,b)=>a+b,0);
+const fiche=(i,e,p)=>{const ev=EV.lire(p[1]),n=esc(nom(p));return`<label class="eqa">Nature <select id="en${i}" data-eq="nature" data-i="${i}">${optN(e)}</select></label>
+ <table class="eqv"><caption class="sr">Statistiques de ${n}</caption><thead><tr><th>Statistique</th><th>EV</th><th><label>Niv. <input id="el${i}" type="number" min="1" max="100" inputmode="numeric" data-eq="niveau" data-i="${i}" value="${niv(e)}" aria-label="Niveau de ${n}"></label></th></tr></thead><tbody>${STAT.map((t,s)=>`<tr><th scope="row">${t} <span id="ef${i}-${s}">${effet(e,s)}</span></th><td><input id="ev${i}-${s}" type="number" min="0" max="252" inputmode="numeric" data-eq="ev" data-i="${i}" data-s="${s}" value="${ev[s]}" aria-label="EV en ${t} de ${n}"></td><td id="es${i}-${s}">${stat(p,e,s)}</td></tr>`).join('')}</tbody></table>
+ <div class="eqa"><span class="meta" id="et${i}">${tot(p)} EV sur 510</span><button class="chip" data-eq="ev" data-i="${i}">Compteur d’EV</button></div>`};
+// met à jour les nombres sans redessiner, pour ne pas perdre la saisie en cours
+const majStats=()=>equipe().forEach(({i,e,p})=>{const ev=EV.lire(p[1]);STAT.forEach((_,s)=>{$(`#es${i}-${s}`).textContent=stat(p,e,s);$(`#ef${i}-${s}`).innerHTML=effet(e,s);$(`#ev${i}-${s}`).value=ev[s]});$(`#et${i}`).textContent=`${tot(p)} EV sur 510`;$(`#el${i}`).value=niv(e)});
 const nom=p=>p[1]+(p[2]?` ${p[2]}`:''),badge=t=>`<span class="ty" style="background:${COUL[t]}">${D.t[t]}</span>`;
 const x_=m=>({0:'0',.25:'¼',.5:'½',1:'1',2:'2',4:'4'})[m]??String(m).replace('.',',');
 const mvN=n=>n?D.mv.findIndex(m=>m[0]==n):-1;
@@ -31,6 +45,7 @@ const carte=(i)=>{const e=E.p[i],p=e&&PK[e.k];if(!p)return`<div class="eqc vide"
  const opt=(n)=>`<option value="">Aucune attaque</option>${G.map(([t,f])=>{const a=l.filter(f);return a.length?`<optgroup label="${t}">${a.map(([m,o])=>`<option value="${esc(m[0])}" ${m[0]==n?'selected':''}>${esc(m[0])} (${D.t[m[1]]}${m[4]==2?', statut':m[2]?`, ${m[2]}`:''})</option>`).join('')}</optgroup>`:''}).join('')}`;
  return`<div class="eqc"><div class="eqh"><a href="#p-${slug(p[1])}">${m_(NUM[p[1]].i)}<b>${esc(nom(p))}</b></a><button class="chip" data-eq="retirer" data-i="${i}" aria-label="Retirer ${esc(nom(p))}">Retirer</button></div><div>${p[3].map(badge).join(' ')}</div>
  ${p[4].length>1?`<label class="eqa">Talent <select id="ea${i}" data-eq="talent" data-i="${i}">${p[4].map((a,j)=>`<option value="${j}" ${j==(e.a||0)?'selected':''}>${esc(D.ab[a][0])}</option>`).join('')}</select></label>`:`<div class="eqa">Talent ${esc(D.ab[p[4][0]][0])}</div>`}
+ ${fiche(i,e,p)}
  ${[0,1,2,3].map(j=>{const n=e.m[j],r=l.find(x=>x[0][0]==n),z=r&&r[1]=='M'&&CT[r[0][5]];return`<div class="eqm" style="border-color:${r?COUL[r[0][1]]:'var(--line)'}"><select id="em${i}-${j}" data-eq="attaque" data-i="${i}" data-j="${j}" aria-label="Attaque ${j+1} de ${esc(nom(p))}">${opt(n)}</select>${r?`<small>${badge(r[0][1])} ${['physique','spéciale','statut'][r[0][4]]}, ${source(...r)}${z?`, <a href="#z-${z.id}">${esc(court(z.t))}</a>`:''}</small>`:''}</div>`}).join('')}
  <button class="chip" data-eq="auto" data-i="${i}">Proposer des attaques</button></div>`};
 
@@ -69,15 +84,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button[dat
  if(a=='cap'){cap=+!cap;b.setAttribute('aria-pressed',!!cap);liste()}
  if(a=='choix'){placer(cible,b.dataset.pk);dlg.close();dessiner()}
  if(a=='retirer'){E.p[i]=null;sauver();dessiner()}
+ if(a=='ev'){EV.suivre(PK[E.p[i].k][1]);location.hash='ev'}
  if(a=='auto'){placerAttaques(i);dessiner()}
  if(a=='vider'){if(!vid){b.textContent='Toucher encore pour vider';vid=setTimeout(()=>{vid=0;b.textContent='Vider l’équipe'},4000)}else{clearTimeout(vid);vid=0;E.p=E.p.map(()=>null);sauver();dessiner()}}
  if(a=='rejoindre'){try{await charger()}catch{b.textContent='Chargement impossible, réessayez';return}const j=E.p.indexOf(null);if(j<0){b.textContent='Équipe complète';return}placer(j,b.dataset.pk);location.hash='equipe'}});
 const placerAttaques=i=>{const x=E.p[i];x.m=auto(PK[x.k],equipe().filter(y=>y.i!=i).flatMap(y=>y.m));sauver()};
-document.addEventListener('change',e=>{const s=e.target.closest('select[data-eq]');if(!s)return;const x=E.p[+s.dataset.i];if(s.dataset.eq=='talent')x.a=+s.value;else x.m[+s.dataset.j]=s.value;sauver();dessiner()});
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-eq],input[data-i][data-eq]');if(!s)return;const x=E.p[+s.dataset.i],q=s.dataset.eq;
+ if(q=='ev'){EV.poser(PK[x.k][1],+s.dataset.s,+s.value||0);return majStats()}
+ if(q=='niveau'||q=='nature'){if(q=='nature')x.nat=s.value;else x.n=Math.max(1,Math.min(100,Math.round(+s.value)||50));sauver();return majStats()}
+ if(s.dataset.eq=='talent')x.a=+s.value;else x.m[+s.dataset.j]=s.value;sauver();dessiner()});
 const recevoir=x=>{if(x?.p?.length==6&&x.t>E.t){E=x;try{localStorage[KEY+'-eq']=JSON.stringify(E)}catch{}dessiner();return 1}};
 addEventListener('storage',e=>{if(e.key==KEY+'-eq'&&e.newValue)try{recevoir(JSON.parse(e.newValue))}catch{}});
-return{
- page:()=>'<div class="w"><h1 style="margin-top:28px">Mon équipe</h1><p>Composez votre équipe de six. Les attaques sont proposées pour élargir la couverture, et vous pouvez les changer.</p><div id="eq"><p>Chargement des attaques…</p></div></div>',
+return{lier:x=>EV=x,rafraichir:()=>{if($('.eqv'))majStats()},
+ page:()=>'<div class="w"><h1 style="margin-top:28px">Mon équipe</h1><p>Composez votre équipe de six. Les attaques sont proposées pour élargir la couverture, et vous pouvez les changer. Les EV sont ceux de votre <a href="#ev">compteur</a>. Les statistiques sont calculées avec des IV parfaits (31).</p><div id="eq"><p>Chargement des attaques…</p></div></div>',
  monter:()=>charger().then(dessiner).catch(()=>{const r=$('#eq');if(r)r.innerHTML='<p>Les attaques n’ont pas pu se charger. Rechargez la page.</p>'}),
  bouton:m=>`<button class="chip" data-eq="rejoindre" data-pk="${m.n}|">Ajouter à mon équipe</button>`,
  membres:()=>[...new Set(E.p.filter(Boolean).map(x=>Object.values(NUM).find(m=>m.n==x.k.split('|')[0])?.k))].filter(Boolean),
