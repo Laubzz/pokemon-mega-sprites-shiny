@@ -100,6 +100,7 @@ const trouver=k=>E.l.find(f=>f.k==k),creer=k=>{let f=trouver(k);if(!f)E.l.push(f
 return{page,monter:dessiner,
  lire:k=>trouver(k)?.e||[0,0,0,0,0,0],
  poser:(k,s,v)=>{const f=creer(k);f.e[s]=Math.max(0,Math.min(252,Math.round(v),510-somme(f.e)+f.e[s]));avant=null;msg='';sauver()},
+ tenir:(k,o)=>{const f=o>=0?creer(k):trouver(k);if(f&&f.o!=o){f.o=o;avant=null;msg='';sauver()}},
  suivre:k=>{E.a=E.l.indexOf(creer(k));avant=null;msg='';sauver()},
  don:m=>`Donne ${fmt(base(m.k))} en EV`,
  zone:z=>{const l=parZone[z.id];return l?`<ul class="evt">${l.map(([s,o,p,t])=>`<li><b>${ST[s]}</b> : ${p.join(', ')}. ${o}${t=='Dresseur'?'':`, ${t} des rencontres`}.</li>`).join('')}</ul><p><a href="#ev">Ouvrir le guide des EV</a></p>`:''},
