@@ -62,6 +62,10 @@ footer{margin-top:60px;background:var(--sea);color:#fff;padding:24px 0;font-size
 .scroll{overflow-x:auto;position:relative}nav a{flex:none}.eqd{min-width:480px;max-width:860px}.eqd td,.eqd th,.eqd th:nth-child(2){text-align:center;width:auto}.eqd td:first-child,.eqd th:first-child{width:104px;text-align:left}.eqd td{font-weight:700}.eqd .n1{color:var(--soft);font-weight:400}.eqd .f2{background:var(--pkbg)}.eqd .f4{background:#a3154c;color:#fff}.eqd .r2{background:color-mix(in srgb,var(--ok) 18%,transparent)}.eqd .r0{background:#17603d;color:#fff}
 .eql{list-style:none;padding:0;margin:0}.eql li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}.eql .ty{justify-self:start}
 .eqp{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 20px));height:min(720px,calc(100dvh - 30px));max-width:none;max-height:none;padding:0 16px 16px;overflow:hidden}.eqp[open]{display:flex;flex-direction:column}.eqp::backdrop{background:#0008}#eqr{overflow-y:auto;flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;align-content:start}#eqr button{font:inherit;color:inherit;text-align:left;border:0;background:var(--card);border-radius:14px;padding:8px 10px;display:flex;gap:8px;align-items:center;cursor:pointer;min-height:62px}#eqr button:hover{background:var(--diabg)}#eqr b{display:block}#eqr p{grid-column:1/-1}
+.plz{overflow:auto;border-radius:16px;background:#0c0c14;max-height:78vh}.pli{position:relative;width:min(100%,calc(74vh*var(--r)),calc(var(--w)*1.6));margin:auto}.plz.gr .pli{width:max(calc(var(--w)*1.5),100%)}.pli img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.rep,.num{font:inherit;font-weight:800;color:#fff;border:2px solid #fff;border-radius:50%;padding:0;cursor:pointer}.rep{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;font-size:13px;line-height:22px;box-shadow:0 1px 4px #0009}.rep:hover,.rep:focus-visible,.rep.ici{z-index:2;scale:1.35}.rep.ok{opacity:.5}.num{width:26px;height:26px;font-size:13px;line-height:22px;border-color:transparent;margin-right:7px;position:relative}.num::before{content:"";position:absolute;inset:-9px}
+.chip[aria-pressed=true] small{color:inherit}.ph{display:block;aspect-ratio:16/9;background-repeat:no-repeat;border-radius:9px}.vi{float:right;width:116px;border:0;background:none;padding:0;margin:0 0 4px 12px;cursor:pointer}.vi:hover .ph{outline:3px solid var(--pk)}.ph.xl{border-radius:14px;margin-top:10px}.it .d .ph{display:block}
+.fob{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 24px);padding:12px 16px 16px;overflow:auto}.fob::backdrop{background:#0009}.fot{display:flex;justify-content:space-between;align-items:center;font-size:19px}.fob .it:last-child{border:0}
 @media(max-width:820px){.hero .top,.zh .w,.near{grid-template-columns:minmax(0,1fr)}.zh img{max-height:230px}.near .map{max-height:290px}.near .map svg{height:290px}}
 @media(max-width:520px){header{position:static}html{scroll-padding-top:8px}nav a{padding-inline:11px}.dex{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.dex>div{padding:8px 7px;gap:3px}.dex a{font-size:13.5px;gap:3px}td.r{width:40px;font-size:14px}td.lv{width:54px;font-size:14px}.m{zoom:.85}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -92,8 +96,8 @@ const v_=v=>v?`<span class="v v${v}">${v=='D'?'Diamant':'Perle'}</span>`:'';
 const vu=v=>!v||!V||v==V;
 
 const lire=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);return r.json()};
-let Z,DEX;
-try{[Z,DEX]=await Promise.all([lire('zones.json'),lire('pokedex.json')])}catch(e){app.innerHTML='<div class="w"><h1>Le guide n’a pas pu se charger</h1><p>Rechargez la page. Si vous ouvrez le fichier depuis votre disque, servez le dossier avec <code>python3 -m http.server</code>.</p></div>';throw e}
+let Z,DEX,PL;
+try{[Z,DEX,PL]=await Promise.all([lire('zones.json'),lire('pokedex.json'),lire('plans.json')])}catch(e){app.innerHTML='<div class="w"><h1>Le guide n’a pas pu se charger</h1><p>Rechargez la page. Si vous ouvrez le fichier depuis votre disque, servez le dossier avec <code>python3 -m http.server</code>.</p></div>';throw e}
 const T={},ID={};Z.forEach(z=>{T[z.t]=z;ID[z.id]=z});
 const POS={};LIEUX.forEach(([n,x,y,k])=>POS[n]={x,y,k});
 const INV={N:'S',S:'N',E:'O',O:'E',I:'I',B:'B'},DIR={N:'Au nord',S:'Au sud',E:'À l’est',O:'À l’ouest',I:'Sur place',B:'En bateau'},VX={};
@@ -140,6 +144,8 @@ const carte=(cur)=>{let vb='0 -1 110 74',cl='map',sc=1,vois=null;
 
 // ---- équipe
 const EQ=(await import('./equipe.js')).default({$,esc,plat,slug,m_,v_,vu,fait,NUM,Z,court,KEY});
+const nomO=i=>i.a?`${i.n} ${i.a}`:i.n;
+const PLAN=(await import('./plan.js')).default({$,esc,o_,v_,box,vu,fait,court,nomO,PL,ID});
 // ---- vues
 const pucesZ=l=>`<div class="chips">${l.map(n=>{const z=T[n],[f,t]=compte(z),[c,d]=compteP(z);return`<a class="chip cz" href="#z-${z.id}"><span>${court(n)}<small>${[d&&`${c}/${d} Pokémon`,t&&`${f}/${t} objet${t>1?'s':''}`].filter(Boolean).join(', ')}</small></span></a>`}).join('')}</div>`;
 const legende=`<div class="key">${Object.entries(NOMK).map(([k,n])=>`<span><i style="background:${COUL[k]}"></i>${n}</span>`).join('')}</div>`;
@@ -158,13 +164,12 @@ const majDex=()=>{const n=Object.values(NUM).filter(m=>fait('p:'+m.n)).length,e=
 const listeDex=()=>{const q=plat($('#fdex').value.trim());const a=Object.values(NUM).filter(m=>(!q||plat(m.k).includes(q)||m.n.includes(q))&&(fdex==''||(fdex=='x'?m.v&&vu(m.v):fait('p:'+m.n)==(fdex=='1'))));
  $('#ndex').dataset.a=a.length;majDex();
  $('#ldex').innerHTML=a.map(m=>`<div><a href="#p-${m.id}">${m_(m.i)}<span>${esc(m.k)}<small>${m.n} ${m.v?v_(m.v):''}</small></span></a>${box('p:'+m.n,m.k+' capturé')}</div>`).join('')};
-const nomO=i=>i.a?`${i.n} ${i.a}`:i.n;
 const listeObj=()=>{const q=plat($('#fobj').value.trim()),G=new Map;Z.forEach(z=>z.it.forEach(i=>{if(!vu(i.v)||fobj&&(fobj=='ct'?!i.a:i.c!=fobj))return;const n=nomO(i);if(q&&!plat(n).includes(q))return;G.has(n)||G.set(n,[]);G.get(n).push([z,i])}));
  const a=[...G].sort((x,y)=>x[0].localeCompare(y[0],'fr',{numeric:true}));$('#nobj').textContent=a.length?`${a.length} objets différents.`:'Aucun objet ne correspond. Essayez « Tout ».';
  $('#lobj').innerHTML=a.map(([n,l])=>`<div class="ob">${o_(l[0][1].i)}<div><b>${esc(n)}</b><ul>${l.map(([z,i])=>`<li><a href="#z-${z.id}">${esc(court(z.t))}</a>${fait(i.k)?' (trouvé)':''} ${esc(i.w)} ${v_(i.v)}</li>`).join('')}</ul></div></div>`).join('')};
 
 const CAT=[['don','À recevoir'],['vis','Visibles au sol'],['cache','Cachés'],['baie','Baies']];
-const objets=z=>CAT.map(([c,n])=>{const a=objs(z).filter(i=>i.c==c);return a.length?`<h3>${n}</h3><div class="cols">${a.map(i=>`<div class="it">${box(i.k,nomO(i)+' trouvé')}${o_(i.i)}<div class="d"><b>${esc(nomO(i))}${i.q?` × ${i.q}`:''}</b> ${v_(i.v)}<span>${i.s?`${esc(i.s)}. `:''}${esc(i.w)}</span></div></div>`).join('')}</div>`:''}).join('');
+const objets=z=>CAT.map(([c,n])=>{const a=objs(z).filter(i=>i.c==c);return a.length?`<h3>${n}</h3><div class="cols">${a.map(i=>`<div class="it">${box(i.k,nomO(i)+' trouvé')}${o_(i.i)}<div class="d">${PLAN.vignette(z,i)}${PLAN.numero(i)}<b>${esc(nomO(i))}${i.q?` × ${i.q}`:''}</b> ${v_(i.v)}<span>${i.s?`${esc(i.s)}. `:''}${esc(i.w)}</span></div></div>`).join('')}</div>`:''}).join('');
 const cls=m=>/herbe|Radar|Essaim|Miel/i.test(m)?'h':/êche|eau/i.test(m)?'e':/marchant/i.test(m)?'g':/Renc|Donn|Écha|Spé|Bonus|Foss/i.test(m)?'s':'';
 const tx=x=>x==null?'<td class="r z">–</td>':`<td class="r">${/^[\d.,]+$/.test(x)?x+' %':esc(x)}</td>`;
 const tableau=g=>{const r=g.r.filter(r=>vu(r.v)&&!(masq&&NUM[r.n]&&fait('p:'+NUM[r.n].n)));if(!r.length)return'';const h=r.some(x=>x.tm||x.tj||x.tn),mj=h&&r.every(x=>x.tx!=null||x.tm===x.tj);
@@ -173,8 +178,8 @@ const rencontres=z=>z.pk.map(p=>{const t=p.g.map(tableau).join('');return t?`${p
 const boss=(l,nu)=>l.map(b=>`<div class="boss"><h3>${esc(b.n)}</h3><div class="meta">${[b.x,b.p&&`Gain ${b.p} ₽`].filter(Boolean).map(esc).join(', ')}</div><div class="team">${b.m.map(m=>`<div>${m_(m.i)}<span><b>${esc(m.n)}</b> niv. ${esc(m.l)}<small>${esc(m.ty.join(' / '))}${m.o?`, tient ${esc(m.o)}`:''}</small><small>${esc(m.c.join(', '))}</small></span></div>`).join('')}</div></div>`).join('');
 const dress=l=>`<div class="trs">${l.map(t=>`<div class="tr"><b>${esc(t.c)} ${esc(t.n)}</b> <span class="meta">${t.p?esc(t.p)+' ₽':''}</span><br>${t.m.map(m=>`<span>${m_(m[2])}${esc(m[0])} ${esc(m[1])}</span>`).join('')}</div>`).join('')}</div>`;
 const fl={N:0,E:90,S:180,O:270},rose=d=>`<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="var(--sea)"/>${d in fl?`<path d="M21 8L31 27L21 22L11 27Z" fill="#fff" transform="rotate(${fl[d]} 21 21)"/>`:d=='B'?'<path d="M9 24H33L28 32H14ZM20 21V9L30 21Z" fill="#fff"/>':'<path d="M13 31V17a8 8 0 0 1 16 0V31Z" fill="#fff"/>'}</svg>`;
-const pageZone=z=>{const n=z.t,i=ORDRE.indexOf(n),k=POS[n]?.k,ex=[...(VX[n]||[])].sort((a,b)=>'NEOSIB'.indexOf(a[0])-'NEOSIB'.indexOf(b[0])),et=etapes.filter(e=>e.e.includes(`[${n}]`)),oj=objets(z),rc=rencontres(z),[pf,pt]=compteP(z),rev=z.bo.filter(b=>/revanche|euxième|troisième|20 vict/i.test(b.x)),bo=z.bo.filter(b=>!rev.includes(b)),[f,t]=compte(z);
- const sec=[et.length&&['aventure','Aventure',`<ul class="steps">${et.map(e=>`<li>${box(e.k,'Étape faite')}<div>${lien(e.e)}</div></li>`).join('')}</ul>`],
+const pageZone=z=>{const n=z.t,i=ORDRE.indexOf(n),k=POS[n]?.k,ex=[...(VX[n]||[])].sort((a,b)=>'NEOSIB'.indexOf(a[0])-'NEOSIB'.indexOf(b[0])),et=etapes.filter(e=>e.e.includes(`[${n}]`)),pn=PLAN.section(z),oj=objets(z),rc=rencontres(z),[pf,pt]=compteP(z),rev=z.bo.filter(b=>/revanche|euxième|troisième|20 vict/i.test(b.x)),bo=z.bo.filter(b=>!rev.includes(b)),[f,t]=compte(z);
+ const sec=[pn&&['plan','Plan',pn],et.length&&['aventure','Aventure',`<ul class="steps">${et.map(e=>`<li>${box(e.k,'Étape faite')}<div>${lien(e.e)}</div></li>`).join('')}</ul>`],
  z.ca&&['cachettes','Cachettes de Pokémon',`<p>Les niveaux suivent vos badges : 16 à 20 avec le premier, 29 à 33 avec le troisième, 50 à 55 avec le huitième, 58 à 63 après la Ligue.</p>${pucesZ(z.ca.map(c=>ID[c].t))}<p>Les Dresseurs marchands des tunnels échangent des Sphères contre des CT. Trouvez 40 Taupiqueur pour augmenter pendant quatre minutes les chances d’objets rares et de Pokémon chromatiques.</p>`],
  pt&&['pokemon','Pokémon disponibles',`<div class="tools" style="align-items:center;margin-top:0"><span><b id="cpk">${pf} sur ${pt}</b> capturés dans cette zone</span><button class="chip" id="masq" aria-pressed="${!!masq}">Masquer les capturés</button></div>`+(rc?'':'<p>Vous avez capturé tous les Pokémon de cette zone.</p>')+(/Radar|Essaim/.test(rc)?'<p>Les essaims et le Poké Radar demandent le Pokédex National.</p>':'')+rc],oj&&['objets','Objets',oj],bo.length&&['combats','Combats importants',boss(bo)],
  z.tr.length&&['dresseurs','Dresseurs',dress(z.tr)],rev.length&&['revanches','Revanches',boss(rev)],
