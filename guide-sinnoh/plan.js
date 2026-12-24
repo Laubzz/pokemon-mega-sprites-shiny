@@ -28,4 +28,4 @@ document.addEventListener('click',e=>{if(e.target==dlg)dlg.close();const b=e.tar
  if(a=='voir'){plan=g.p;redessiner();const r=$(`.rep[data-n="${g.n}"]`);r.classList.add('ici');const z=$('.plz');z.scrollIntoView({block:'start'});z.scrollTo(r.offsetLeft-z.clientWidth/2,r.offsetTop-z.clientHeight/2);r.focus({preventScroll:true})}});
 document.addEventListener('change',()=>setTimeout(()=>document.querySelectorAll('.rep').forEach(r=>r.classList.toggle('ok',!!reps.find(g=>g.n==r.dataset.n)?.l.every(i=>fait(i.k))))));
 addEventListener('hashchange',()=>dlg.close());
-return{section,numero,vignette}};
+return{section,numero,vignette,photo}};
