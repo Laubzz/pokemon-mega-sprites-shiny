@@ -13,16 +13,16 @@ const section=z=>{const d=PL[z.id];zone=z;plan=0;grand=0;reps=reperes(z);if(!d?.
  <div id="plv">${vue()}</div>${n?`<div class="key">${Object.entries(TYPE).filter(([k])=>reps.some(g=>g.l[0].c==k)).map(([k,v])=>`<span><i style="background:${COUL[k]}"></i>${v}</span>`).join('')}</div>`:''}
  <p class="meta">Le plan vient des versions DS, dont Diamant Étincelant et Perle Scintillante reprennent la disposition. Les photos viennent bien des remakes.</p>`};
 const numero=i=>{const g=reps.find(g=>g.l.includes(i));return g?`<button class="num" data-pl="voir" data-n="${g.n}" style="background:${COUL[g.l[0].c]}" aria-label="Voir le repère ${g.n} sur le plan">${g.n}</button>`:''};
-const vignette=(z,i)=>{const p=photo(z,i);return p?`<button class="vi" data-pl="photo" data-k="" data-o="${esc(i.k)}" aria-label="Agrandir la photo de l’emplacement de ${esc(nomO(i))}">${p}</button>`.replace(' data-k=""',''):''};
+const vignette=(z,i)=>{const p=photo(z,i);return p?`<button class="vi" data-pl="photo" data-k="" data-z="${z.id}" data-o="${esc(i.k)}" aria-label="Agrandir la photo de l’emplacement de ${esc(nomO(i))}">${p}</button>`.replace(' data-k=""',''):''};
 const dlg=document.createElement('dialog');dlg.className='fob';document.body.append(dlg);
-const ouvrir=(l,g)=>{dlg.setAttribute('aria-label',l.map(nomO).join(', '));
+const ouvrir=(l,g,zone)=>{dlg.setAttribute('aria-label',l.map(nomO).join(', '));
  dlg.innerHTML=`<div class="fot"><b>${g?`Repère ${g.n}`:'Emplacement'}</b><button class="chip" data-pl="fermer">Fermer</button></div>${l.map((i,n)=>{const p=n&&PL[zone.id]?.f[i.k]==PL[zone.id]?.f[l[n-1].k]?'':photo(zone,i,'xl');return`${p}<div class="it">${box(i.k,nomO(i)+' trouvé')}${o_(i.i)}<div class="d"><b>${esc(nomO(i))}${i.q?` × ${i.q}`:''}</b> ${v_(i.v)}<span>${esc(TYPE[i.c])}. ${i.s?`${esc(i.s)}. `:''}${esc(i.w)}</span></div></div>`}).join('')}`;
  dlg.showModal();dlg.scrollTop=0};
 const redessiner=()=>{const e=$('#plv');if(e)e.innerHTML=vue();document.querySelectorAll('[data-pl=etage]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==plan));$('[data-pl=zoom]')?.setAttribute('aria-pressed',!!grand)};
 document.addEventListener('click',e=>{if(e.target==dlg)dlg.close();const b=e.target.closest('[data-pl]');if(!b)return;const a=b.dataset.pl,g=reps.find(g=>g.n==b.dataset.n);
  if(a=='fermer')dlg.close();
- if(a=='rep')ouvrir(g.l,g);
- if(a=='photo'){const i=zone.it.find(i=>i.k==b.dataset.o);ouvrir([i],reps.find(g=>g.l.includes(i)))}
+ if(a=='rep')ouvrir(g.l,g,zone);
+ if(a=='photo'){const z=ID[b.dataset.z],i=z.it.find(i=>i.k==b.dataset.o);ouvrir([i],z==zone&&$('.plz')&&reps.find(g=>g.l.includes(i)),z)}
  if(a=='etage'){plan=+b.dataset.i;redessiner()}
  if(a=='zoom'){grand=+!grand;redessiner();const z=$('.plz');if(grand&&z){z.scrollLeft=(z.scrollWidth-z.clientWidth)/2}}
  if(a=='voir'){plan=g.p;redessiner();const r=$(`.rep[data-n="${g.n}"]`);r.classList.add('ici');const z=$('.plz');z.scrollIntoView({block:'start'});z.scrollTo(r.offsetLeft-z.clientWidth/2,r.offsetTop-z.clientHeight/2);r.focus({preventScroll:true})}});
